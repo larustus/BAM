@@ -3,6 +3,9 @@ package com.example.bam.buildingmanager.controller;
 import com.example.bam.buildingmanager.dto.CreateBuildingRequest;
 import com.example.bam.buildingmanager.dto.CreateLocationRequest;
 import com.example.bam.buildingmanager.dto.CreateTurnstileRequest;
+import com.example.bam.buildingmanager.dto.UpdateBuildingRequest;
+import com.example.bam.buildingmanager.dto.UpdateLocationRequest;
+import com.example.bam.buildingmanager.dto.UpdateTurnstileRequest;
 import com.example.bam.buildingmanager.entity.Building;
 import com.example.bam.buildingmanager.entity.Location;
 import com.example.bam.buildingmanager.entity.Turnstile;
@@ -12,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,10 +45,20 @@ public class BuildingController {
         return buildingService.findBuilding(id);
     }
 
+    @PutMapping("/buildings/{id}")
+    public Building updateBuilding(@PathVariable Long id, @RequestBody UpdateBuildingRequest request) {
+        return buildingService.updateBuilding(id, request);
+    }
+
     @PostMapping("/buildings/{id}/locations")
     @ResponseStatus(HttpStatus.CREATED)
     public Location createLocation(@PathVariable Long id, @RequestBody CreateLocationRequest request) {
         return buildingService.createLocation(id, request);
+    }
+
+    @PutMapping("/locations/{id}")
+    public Location updateLocation(@PathVariable Long id, @RequestBody UpdateLocationRequest request) {
+        return buildingService.updateLocation(id, request);
     }
 
     @PostMapping("/buildings/{id}/turnstiles")
@@ -56,5 +70,10 @@ public class BuildingController {
     @GetMapping("/turnstiles/{id}")
     public Turnstile getTurnstile(@PathVariable Long id) {
         return buildingService.findTurnstile(id);
+    }
+
+    @PutMapping("/turnstiles/{id}")
+    public Turnstile updateTurnstile(@PathVariable Long id, @RequestBody UpdateTurnstileRequest request) {
+        return buildingService.updateTurnstile(id, request);
     }
 }

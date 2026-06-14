@@ -1,0 +1,125 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: bam-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  activemq:
+    image: rmohr/activemq:latest
+    container_name: bam-activemq
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+    environment:
+      ACTIVEMQ_ADMIN_LOGIN: admin
+      ACTIVEMQ_ADMIN_PASSWORD: admin
+
+  user-manager:
+    build:
+      context: .
+      dockerfile: user-manager/Dockerfile
+    container_name: bam-user-manager
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Usermanager?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_USER: admin
+      SPRING_ACTIVEMQ_PASSWORD: admin
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_started
+
+  building-manager:
+    build:
+      context: .
+      dockerfile: building-manager/Dockerfile
+    container_name: bam-building-manager
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Buildingmanager?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_USER: admin
+      SPRING_ACTIVEMQ_PASSWORD: admin
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_started
+
+  access-control:
+    build:
+      context: .
+      dockerfile: access-control/Dockerfile
+    container_name: bam-access-control
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Accesscontrol?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_USER: admin
+      SPRING_ACTIVEMQ_PASSWORD: admin
+      SERVICES_USER_MANAGER_URL: http://user-manager:8081
+      SERVICES_BUILDING_MANAGER_URL: http://building-manager:8082
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_started
+      user-manager:
+        condition: service_started
+      building-manager:
+        condition: service_started
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: bam-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      USER_MANAGER_URI: http://user-manager:8081
+      BUILDING_MANAGER_URI: http://building-manager:8082
+      ACCESS_CONTROL_URI: http://access-control:8083
+    depends_on:
+      user-manager:
+        condition: service_started
+      building-manager:
+        condition: service_started
+      access-control:
+        condition: service_started
+
+  bam-ui:
+    build:
+      context: .
+      dockerfile: bam-ui/Dockerfile
+    container_name: bam-ui
+    ports:
+      - "3000:80"
+    depends_on:
+      api-gateway:
+        condition: service_started
+
+volumes:
+  mysql-data:

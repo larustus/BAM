@@ -19,49 +19,49 @@ spring:
               - '*'
       routes:
         - id: user-manager-users
-          uri: http://localhost:8081
+          uri: ${USER_MANAGER_URI:http://localhost:8081}
           predicates:
             - Path=/api/users,/api/users/**
           filters:
             - RewritePath=/api/(?<segment>.*), /$\{segment}
         - id: user-manager-badges
-          uri: http://localhost:8081
+          uri: ${USER_MANAGER_URI:http://localhost:8081}
           predicates:
             - Path=/api/badges,/api/badges/**
           filters:
             - RewritePath=/api/(?<segment>.*), /$\{segment}
         - id: building-manager-buildings
-          uri: http://localhost:8082
+          uri: ${BUILDING_MANAGER_URI:http://localhost:8082}
           predicates:
             - Path=/api/buildings,/api/buildings/**
           filters:
             - RewritePath=/api/(?<segment>.*), /$\{segment}
         - id: building-manager-locations
-          uri: http://localhost:8082
+          uri: ${BUILDING_MANAGER_URI:http://localhost:8082}
           predicates:
             - Path=/api/locations,/api/locations/**
           filters:
             - RewritePath=/api/(?<segment>.*), /$\{segment}
         - id: building-manager-turnstiles
-          uri: http://localhost:8082
+          uri: ${BUILDING_MANAGER_URI:http://localhost:8082}
           predicates:
             - Path=/api/turnstiles,/api/turnstiles/**
           filters:
             - RewritePath=/api/(?<segment>.*), /$\{segment}
         - id: access-control-access
-          uri: http://localhost:8083
+          uri: ${ACCESS_CONTROL_URI:http://localhost:8083}
           predicates:
             - Path=/api/access,/api/access/**
           filters:
             - RewritePath=/api/(?<segment>.*), /$\{segment}
         - id: access-control-permissions
-          uri: http://localhost:8083
+          uri: ${ACCESS_CONTROL_URI:http://localhost:8083}
           predicates:
             - Path=/api/permissions,/api/permissions/**
           filters:
             - RewritePath=/api/(?<segment>.*), /$\{segment}
         - id: access-control-attempts
-          uri: http://localhost:8083
+          uri: ${ACCESS_CONTROL_URI:http://localhost:8083}
           predicates:
             - Path=/api/access-attempts,/api/access-attempts/**
           filters:

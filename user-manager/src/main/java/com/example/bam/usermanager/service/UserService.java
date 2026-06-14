@@ -4,6 +4,7 @@ import com.example.bam.usermanager.dto.CreateBadgeRequest;
 import com.example.bam.usermanager.dto.CreateUserRequest;
 import com.example.bam.usermanager.entity.Badge;
 import com.example.bam.usermanager.entity.User;
+import com.example.bam.usermanager.messaging.UserEventPublisher;
 import com.example.bam.usermanager.repository.BadgeRepository;
 import com.example.bam.usermanager.repository.UserRepository;
 import java.util.List;
@@ -15,10 +16,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final BadgeRepository badgeRepository;
+    private final UserEventPublisher userEventPublisher;
 
-    public UserService(UserRepository userRepository, BadgeRepository badgeRepository) {
+    public UserService(
+            UserRepository userRepository,
+            BadgeRepository badgeRepository,
+            UserEventPublisher userEventPublisher
+    ) {
         this.userRepository = userRepository;
         this.badgeRepository = badgeRepository;
+        this.userEventPublisher = userEventPublisher;
     }
 
     public List<User> findAllUsers() {
@@ -31,6 +38,12 @@ public class UserService {
     }
 
     public User createUser(CreateUserRequest request) {
+        User user = saveNewUser(request);
+        userEventPublisher.publish("USER_CREATED", user);
+        return user;
+    }
+
+    private User saveNewUser(CreateUserRequest request) {
         User user = new User();
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
@@ -51,7 +64,8 @@ public class UserService {
 
         return hrUsers.stream()
                 .map(request -> userRepository.findByEmployeeNumber(request.employeeNumber())
-                        .orElseGet(() -> createUser(request)))
+                        .orElseGet(() -> saveNewUser(request)))
+                .peek(user -> userEventPublisher.publish("USER_IMPORTED", user))
                 .toList();
     }
 
