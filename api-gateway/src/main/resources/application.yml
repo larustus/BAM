@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - http://localhost:3000
+              - http://localhost:5173
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - '*'
+      routes:
+        - id: user-manager-users
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/users,/api/users/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+        - id: user-manager-badges
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/badges,/api/badges/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+        - id: building-manager-buildings
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/buildings,/api/buildings/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+        - id: building-manager-locations
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/locations,/api/locations/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+        - id: building-manager-turnstiles
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/turnstiles,/api/turnstiles/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+        - id: access-control-access
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/access,/api/access/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+        - id: access-control-permissions
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/permissions,/api/permissions/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+        - id: access-control-attempts
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/access-attempts,/api/access-attempts/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+
+server:
+  port: 8080
